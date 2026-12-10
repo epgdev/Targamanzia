@@ -1,5 +1,5 @@
 import { dateControl, syncDateControl } from './calendar.js?v=4'
-import { showPlatePicker } from './share-card.js?v=7'
+import { readSharedPick, showPlatePicker } from './share-card.js?v=9'
 import { historicalReference, observations } from './observations.js?v=4'
 import { estimate, estimateFromHistory, parseDate, prepareObservations, subtractDays } from './estimate.js?v=4'
 
@@ -101,17 +101,42 @@ form.noValidate = true
 updateDeliveryMinimum(todayInItaly())
 renderSources(prepareObservations(observations, todayInItaly()))
 
-form.addEventListener('input', () => {
-  clearError()
-  updateDeliveryMinimum(todayInItaly())
+function resetEstimate() {
   scenarios.hidden = true
   showPlatePicker(null)
-  if (registration.textContent === '—') return
   status.textContent = 'In attesa'
   range.textContent = 'Da calcolare'
   registration.textContent = '—'
   confidence.textContent = '—'
-  explanation.textContent = 'Calcola di nuovo dopo aver modificato i dati.'
+  explanation.textContent = 'Scegli una data di consegna per calcolare la stima.'
+}
+
+function restoreSharedPick() {
+  const shared = readSharedPick()
+  if (!shared) {
+    if (status.textContent === 'Puntata condivisa') resetEstimate()
+    return
+  }
+  resetEstimate()
+  status.textContent = 'Puntata condivisa'
+  range.textContent = `${shared.lower} – ${shared.upper}`
+  explanation.textContent = 'Intervallo indicativo del link. Scegli una data per calcolare una nuova stima.'
+  showPlatePicker(shared, shared.selection)
+  document.querySelector('#pick').scrollIntoView()
+}
+
+restoreSharedPick()
+window.addEventListener('hashchange', () => {
+  if (!location.hash || location.hash.startsWith('#puntata=')) restoreSharedPick()
+})
+
+form.addEventListener('input', () => {
+  clearError()
+  updateDeliveryMinimum(todayInItaly())
+  if (range.textContent !== 'Da calcolare') {
+    resetEstimate()
+    explanation.textContent = 'Calcola di nuovo dopo aver modificato i dati.'
+  }
 })
 
 form.addEventListener('submit', event => {
