@@ -1,5 +1,5 @@
-import { historicalReference, observations } from './observations.js'
-import { estimate, estimateFromHistory, parseDate, prepareObservations, subtractDays } from './estimate.js'
+import { historicalReference, observations } from './observations.js?v=2'
+import { estimate, estimateFromHistory, parseDate, prepareObservations, subtractDays } from './estimate.js?v=2'
 
 const form = document.querySelector('#estimate-form')
 const delivery = document.querySelector('#delivery')
