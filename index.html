@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f3ff">
   <title>Targamanzia</title>
-  <link rel="stylesheet" href="style.css?v=4">
-  <script type="module" src="app.js?v=5"></script>
+  <link rel="stylesheet" href="style.css?v=6">
+  <script type="module" src="app.js?v=6"></script>
 </head>
 <body>
   <header class="site-header">
@@ -93,10 +93,18 @@
           </dl>
           <p class="hint" id="explanation">Scegli una data di consegna per iniziare.</p>
         </div>
+        <section class="pick" id="delay-scenarios" aria-labelledby="delay-title" hidden>
+          <h3 id="delay-title">E se slitta?</h3>
+          <p class="hint">Per ogni ritardo, vedi la nuova data di immatricolazione stimata e il relativo intervallo.</p>
+          <dl id="delay-results" aria-live="polite"></dl>
+        </section>
         <section class="pick" id="pick" aria-labelledby="pick-title" hidden>
           <h3 id="pick-title"><label for="plate-picker">Su quale targa punti?</label></h3>
           <input type="range" id="plate-picker" step="1">
-          <output id="selected-plate" for="plate-picker" class="selected-plate"></output>
+          <div class="pick-controls">
+            <output id="selected-plate" for="plate-picker" class="selected-plate"></output>
+            <button type="button" class="secondary-button" id="random-pick">✦ Sfera, scegli tu</button>
+          </div>
           <canvas id="share-card" width="1080" height="720" aria-hidden="true"></canvas>
           <div class="card-actions">
             <button type="button" id="share-card-button" hidden>Condividi immagine</button>
@@ -106,6 +114,35 @@
         </section>
       </section>
     </div>
+
+    <section class="panel input-panel comparison" aria-labelledby="comparison-title">
+      <h2 id="comparison-title">La sfera ci ha preso?</h2>
+      <p class="hint" id="comparison-help">Quando ritiri l’auto, confronta la puntata con la targa effettiva. La targa effettiva resta nel browser e non compare nella card.</p>
+      <form id="comparison-form" aria-describedby="comparison-help">
+        <div class="comparison-fields">
+          <div>
+            <label for="predicted-plate">Targa su cui hai puntato</label>
+            <input id="predicted-plate" aria-describedby="prediction-help" type="text" placeholder="AB 123 CD" autocomplete="off" autocapitalize="characters" spellcheck="false">
+            <p class="hint" id="prediction-help" hidden>Lascia il campo vuoto per usare la puntata dello slider.</p>
+          </div>
+          <div>
+            <label for="actual-plate">Targa effettiva</label>
+            <input id="actual-plate" type="text" placeholder="AB 123 CD" autocomplete="off" autocapitalize="characters" spellcheck="false">
+          </div>
+        </div>
+        <p class="error" id="comparison-error" role="alert" hidden></p>
+        <button type="submit">Confronta le targhe</button>
+      </form>
+      <p id="verdict" class="verdict" role="status"></p>
+      <div id="verdict-card" hidden>
+        <canvas id="verdict-image" class="card-image" width="1080" height="720" aria-hidden="true"></canvas>
+        <div class="card-actions">
+          <button type="button" id="share-verdict" hidden>Condividi il verdetto</button>
+          <button type="button" id="download-verdict">Scarica verdetto PNG</button>
+        </div>
+        <p class="hint" id="verdict-status" role="status"></p>
+      </div>
+    </section>
 
     <section class="method" id="metodo" aria-labelledby="metodo-titolo">
       <h2 id="metodo-titolo">Come funziona</h2>

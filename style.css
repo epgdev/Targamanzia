@@ -109,3 +109,16 @@ dt { color: var(--muted); font-size: .86rem; }
 .calendar-direct > div { display: flex; align-items: stretch; gap: 7px; }
 .calendar-direct input[type=date] { flex: 1; margin: 0; }
 .calendar-direct input[type=date]::-webkit-date-and-time-value { text-align: left; }
+
+.pick-controls { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+.pick-controls .selected-plate { margin: 0; }
+.secondary-button { width: auto; margin: 0; padding: 8px 12px; color: var(--purple); background: #e8dbff; }
+.secondary-button:hover { background: #ded0fb; }
+.secondary-button:disabled { opacity: .65; cursor: default; }
+.comparison { margin-top: 20px; }
+.comparison-fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.comparison form button { width: auto; padding: 8px 16px; }
+.verdict { font-weight: 750; color: var(--purple); margin-top: 16px; }
+.verdict:empty, #verdict-status:empty { display: none; }
+#verdict-card { max-width: 470px; margin-top: 12px; }
+.card-image { display: block; width: 100%; height: auto; border-radius: 14px; }

@@ -1,5 +1,5 @@
 import { dateControl, syncDateControl } from './calendar.js?v=4'
-import { showPlatePicker } from './share-card.js?v=5'
+import { showPlatePicker } from './share-card.js?v=6'
 import { historicalReference, observations } from './observations.js?v=4'
 import { estimate, estimateFromHistory, parseDate, prepareObservations, subtractDays } from './estimate.js?v=4'
 
@@ -13,6 +13,32 @@ const registration = document.querySelector('#registration')
 const confidence = document.querySelector('#confidence')
 const explanation = document.querySelector('#explanation')
 const formatDate = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long', timeZone: 'UTC' })
+
+const scenarios = document.querySelector('#delay-scenarios')
+const delayResults = document.querySelector('#delay-results')
+
+function estimateFor(samples, time, today) {
+  const measured = estimate(samples, time, today)
+  const historical = measured.lower ? null : estimateFromHistory(historicalReference, time)
+  return { result: historical ?? measured, historical }
+}
+
+function renderDelays(samples, time, today) {
+  delayResults.replaceChildren()
+  for (const weeks of [1, 2]) {
+    const delayed = subtractDays(time, -weeks * 7)
+    const { result } = estimateFor(samples, delayed, today)
+    const row = document.createElement('div')
+    row.className = 'detail'
+    const label = document.createElement('dt')
+    label.textContent = `+${weeks} ${weeks === 1 ? 'settimana' : 'settimane'} · ${formatDate.format(delayed)}`
+    const value = document.createElement('dd')
+    value.textContent = result.lower ? `${result.lower} – ${result.upper}` : 'Stima non disponibile'
+    row.append(label, value)
+    delayResults.append(row)
+  }
+  scenarios.hidden = false
+}
 
 function todayInItaly() {
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -78,6 +104,7 @@ renderSources(prepareObservations(observations, todayInItaly()))
 form.addEventListener('input', () => {
   clearError()
   updateDeliveryMinimum(todayInItaly())
+  scenarios.hidden = true
   showPlatePicker(null)
   if (registration.textContent === '—') return
   status.textContent = 'In attesa'
@@ -106,9 +133,8 @@ form.addEventListener('submit', event => {
     showError(delivery, `Con questo anticipo, scegli una consegna dal ${formatDate.format(parseDate(delivery.min))} in poi oppure riduci i giorni di anticipo.`)
     return
   }
-  const measured = estimate(prepareObservations(observations, today), time, today)
-  const historical = measured.lower ? null : estimateFromHistory(historicalReference, time)
-  const result = historical ?? measured
+  const samples = prepareObservations(observations, today)
+  const { result, historical } = estimateFor(samples, time, today)
   if (historical) {
     status.textContent = 'Proiezione storica'
   } else {
@@ -119,4 +145,5 @@ form.addEventListener('submit', event => {
   confidence.textContent = result.confidence ?? 'Non valutabile'
   explanation.textContent = result.explanation
   showPlatePicker(result.lower ? result : null)
+  renderDelays(samples, time, today)
 })

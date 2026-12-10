@@ -5,9 +5,15 @@ const picker = document.querySelector('#pick')
 const slider = document.querySelector('#plate-picker')
 const output = document.querySelector('#selected-plate')
 const canvas = document.querySelector('#share-card')
-const share = document.querySelector('#share-card-button')
-const download = document.querySelector('#download-card-button')
-const status = document.querySelector('#card-status')
+const random = document.querySelector('#random-pick')
+const comparison = document.querySelector('#comparison-form')
+const predicted = document.querySelector('#predicted-plate')
+const actual = document.querySelector('#actual-plate')
+const predictionHelp = document.querySelector('#prediction-help')
+const comparisonError = document.querySelector('#comparison-error')
+const verdict = document.querySelector('#verdict')
+const verdictCard = document.querySelector('#verdict-card')
+const verdictImage = document.querySelector('#verdict-image')
 
 function drawSparkle(ctx, x, y, radius) {
   ctx.beginPath()
@@ -19,7 +25,7 @@ function drawSparkle(ctx, x, y, radius) {
   ctx.fill()
 }
 
-function drawCard(plate) {
+function drawCard(canvas, plate, title, caption) {
   const ctx = canvas.getContext('2d')
   const background = ctx.createLinearGradient(0, 0, canvas.width, canvas.height)
   background.addColorStop(0, '#170c31')
@@ -78,7 +84,7 @@ function drawCard(plate) {
   ctx.fillText('✦  Targamanzia', 540, 91)
   ctx.fillStyle = '#fff5ff'
   ctx.font = '800 78px system-ui, sans-serif'
-  ctx.fillText(cardTitle, 540, 177, 940)
+  ctx.fillText(title, 540, 177, 940)
 
   ctx.save()
   ctx.translate(540, 418)
@@ -114,33 +120,39 @@ function drawCard(plate) {
   ctx.stroke()
   ctx.fillStyle = '#f7eaff'
   ctx.font = '600 27px system-ui, sans-serif'
-  ctx.fillText('La mia puntata · Stima indicativa', 540, 629)
+  ctx.fillText(caption, 540, 629)
 }
 
 function renderSelection() {
   const plate = formatPlate(slider.valueAsNumber)
   output.value = plate
   slider.setAttribute('aria-valuetext', plate)
-  drawCard(plate)
-  status.textContent = ''
+  drawCard(canvas, plate, cardTitle, 'La mia puntata · Stima indicativa')
+  document.querySelector('#card-status').textContent = ''
+  if (!predicted.value.trim()) clearVerdict()
 }
 
 export function showPlatePicker(result) {
   picker.hidden = !result
-  if (!result) return
+  predictionHelp.hidden = !result
+  if (!result) {
+    if (!predicted.value.trim()) clearVerdict()
+    return
+  }
   const lower = plateIndex(result.lower.replaceAll(' ', ''))
   const upper = plateIndex(result.upper.replaceAll(' ', ''))
   slider.min = lower
   slider.max = upper
   slider.valueAsNumber = lower + Math.floor((upper - lower) / 2)
   slider.disabled = lower === upper
+  random.disabled = slider.disabled
   renderSelection()
 }
 
-function getCardFile() {
+function getCardFile(canvas, filename) {
   const png = canvas.toDataURL('image/png').split(',')[1]
   const bytes = Uint8Array.from(atob(png), character => character.charCodeAt(0))
-  return new File([bytes], 'targamanzia.png', { type: 'image/png' })
+  return new File([bytes], filename, { type: 'image/png' })
 }
 
 function downloadCard(file) {
@@ -154,19 +166,77 @@ function downloadCard(file) {
   setTimeout(() => URL.revokeObjectURL(url), 30_000)
 }
 
+function wireExport(canvas, filename, share, download, status, title) {
+  const probe = new File([], filename, { type: 'image/png' })
+  share.hidden = !navigator.canShare?.({ files: [probe] })
+  download.addEventListener('click', () => downloadCard(getCardFile(canvas, filename)))
+  share.addEventListener('click', async () => {
+    try {
+      await navigator.share({ files: [getCardFile(canvas, filename)], title: title() })
+    } catch (error) {
+      if (error.name !== 'AbortError') status.textContent = 'Condivisione non riuscita. Puoi scaricare il PNG.'
+    }
+  })
+}
+
 slider.addEventListener('input', renderSelection)
-const probe = new File([], 'targamanzia.png', { type: 'image/png' })
-share.hidden = !navigator.canShare?.({ files: [probe] })
-
-download.addEventListener('click', () => {
-  downloadCard(getCardFile())
+random.addEventListener('click', () => {
+  const min = Number(slider.min)
+  const current = slider.valueAsNumber
+  // Estrae tra tutte le posizioni tranne quella già selezionata.
+  const next = min + Math.floor(Math.random() * (Number(slider.max) - min))
+  slider.valueAsNumber = next >= current ? next + 1 : next
+  renderSelection()
 })
 
-share.addEventListener('click', async () => {
-  const file = getCardFile()
-  try {
-    await navigator.share({ files: [file], title: cardTitle })
-  } catch (error) {
-    if (error.name !== 'AbortError') status.textContent = 'Condivisione non riuscita. Puoi scaricare il PNG.'
+function clearVerdict() {
+  verdict.textContent = ''
+  verdictCard.hidden = true
+  comparisonError.hidden = true
+  document.querySelector('#verdict-status').textContent = ''
+  for (const field of [predicted, actual]) {
+    field.removeAttribute('aria-invalid')
+    field.removeAttribute('aria-errormessage')
   }
+}
+
+function showComparisonError(input, message) {
+  comparisonError.textContent = message
+  comparisonError.hidden = false
+  input.setAttribute('aria-invalid', 'true')
+  input.setAttribute('aria-errormessage', comparisonError.id)
+  input.focus()
+}
+
+function readPlate(value) {
+  return plateIndex(value.toUpperCase().replace(/\s/g, ''))
+}
+
+let verdictTitle
+comparison.addEventListener('input', clearVerdict)
+comparison.addEventListener('submit', event => {
+  event.preventDefault()
+  clearVerdict()
+  const prediction = predicted.value.trim() ? readPlate(predicted.value)
+    : picker.hidden ? null : slider.valueAsNumber
+  if (prediction === null) {
+    showComparisonError(predicted, 'Inserisci la targa della puntata nel formato AB 123 CD.')
+    return
+  }
+  const registered = readPlate(actual.value)
+  if (registered === null) {
+    showComparisonError(actual, 'Inserisci la targa effettiva nel formato AB 123 CD.')
+    return
+  }
+
+  const matched = prediction === registered
+  verdictTitle = matched ? 'La sfera ci ha preso!' : 'La sfera si appella al VAR.'
+  verdict.textContent = verdictTitle
+  drawCard(verdictImage, formatPlate(prediction), verdictTitle, 'La mia puntata · Il verdetto')
+  verdictCard.hidden = false
 })
+
+wireExport(canvas, 'targamanzia.png', document.querySelector('#share-card-button'),
+  document.querySelector('#download-card-button'), document.querySelector('#card-status'), () => cardTitle)
+wireExport(verdictImage, 'targamanzia-verdetto.png', document.querySelector('#share-verdict'),
+  document.querySelector('#download-verdict'), document.querySelector('#verdict-status'), () => verdictTitle)
