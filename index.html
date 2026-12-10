@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f3ff">
+  <title>Targamanzia</title>
+  <link rel="stylesheet" href="style.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="shell nav">
+      <a class="brand" href="./"><span aria-hidden="true">✦</span> Targamanzia</a>
+      <a class="nav-link" href="#metodo">Come funziona</a>
+    </div>
+  </header>
+  <main class="shell">
+    <section class="hero" aria-labelledby="titolo">
+      <div>
+        <h1 id="titolo">Targamanzia<span aria-hidden="true">.</span></h1>
+        <p>La sfera di cristallo delle targhe — una stima, non una certezza</p>
+      </div>
+      <div class="illustration" aria-hidden="true">
+        <span class="star star-left">✧</span><span class="star star-right">✦</span>
+        <div class="orb"></div>
+        <div class="pedestal"></div>
+        <div class="plate"><span>★<br>I</span><strong>?? 000 ??</strong><span>◦</span></div>
+      </div>
+    </section>
+
+    <div class="workspace">
+      <section class="panel input-panel" aria-labelledby="dati">
+        <h2 id="dati">La tua consegna</h2>
+        <form id="estimate-form">
+          <label for="delivery">Data prevista di consegna</label>
+          <input type="date" id="delivery" required>
+          <label for="lead">Giorni di anticipo</label>
+          <div class="day-control">
+            <input type="number" id="lead" min="0" max="365" step="1" value="7" required aria-describedby="lead-help">
+            <span aria-hidden="true">giorni</span>
+          </div>
+          <p class="hint" id="lead-help">Quanti giorni prima della consegna pensi che l’auto venga immatricolata? Usa 0 se prevedi che avvenga lo stesso giorno.</p>
+          <p class="error" id="form-error" role="alert" hidden></p>
+          <button type="submit"><span aria-hidden="true">✦</span> Calcola la stima</button>
+        </form>
+        <noscript><p>Attiva JavaScript per calcolare la stima nel browser.</p></noscript>
+      </section>
+      <section class="panel result-panel" aria-labelledby="risultato">
+        <div class="result-heading">
+          <h2 id="risultato">La stima</h2>
+          <span class="status" id="status">In attesa</span>
+        </div>
+        <div id="result" aria-live="polite" aria-atomic="true">
+          <dl>
+            <div class="range">
+              <dt>Intervallo indicativo</dt>
+              <dd id="range">Da calcolare</dd>
+            </div>
+            <div class="detail">
+              <dt>Immatricolazione stimata</dt>
+              <dd id="registration">—</dd>
+            </div>
+            <div class="detail">
+              <dt>Affidabilità</dt>
+              <dd id="confidence">—</dd>
+            </div>
+          </dl>
+          <p class="hint" id="explanation">Scegli una data di consegna per iniziare.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="method" id="metodo" aria-labelledby="metodo-titolo">
+      <h2 id="metodo-titolo">Come funziona</h2>
+      <div class="method-grid">
+        <article>
+          <h3>La data di partenza</h3>
+          <p>Sottraiamo i giorni di anticipo dalla consegna prevista per stimare il giorno dell’immatricolazione.</p>
+        </article>
+        <article>
+          <h3>L’intervallo di targhe</h3>
+          <p>Con rilevazioni recenti e confrontabili, proiettiamo i ritmi minimo e massimo osservati. Disponibilità dei lotti e differenze locali possono far variare la targa effettiva.</p>
+        </article>
+        <article>
+          <h3>Dati e fonti</h3>
+          <p id="data-update">Ultima rilevazione verificata: non disponibile.</p>
+          <p id="no-sources">Mancano dati di avanzamento verificati. L’app può calcolare la data, mentre l’intervallo resta indisponibile.</p>
+          <ul id="sources" hidden></ul>
+          <p><a href="https://www.normattiva.it/uri-res/N2Ls?urn:nir:presidente.repubblica:decreto:1992-12-16;495">Regolamento di esecuzione del Codice della strada (D.P.R. 495/1992)</a> · <a href="https://it.wikipedia.org/wiki/Targhe_d%27immatricolazione_dell%27Italia">Riferimento sul formato e sulle serie</a></p>
+        </article>
+      </div>
+    </section>
+  </main>
+  <footer class="shell footer"><strong>Targamanzia</strong><span>Il calcolo avviene nel browser. Nessun dato inserito viene inviato o conservato dall’app.</span></footer>
+</body>
+</html>
