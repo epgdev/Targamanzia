@@ -120,3 +120,22 @@ dt { color: var(--muted); font-size: .86rem; }
 .pick canvas.story-card { width: min(100%, 300px); margin-inline: auto; }
 #pick-link { margin-top: 12px; }
 #shared-pick { margin-bottom: 5px; }
+
+.car-preview { margin: 18px 0; padding: 14px; border: 1px solid #d5c5ee; border-radius: 14px; background: #f7f1ff; }
+.car-preview h3 { margin-bottom: 12px; }
+.car-options, .car-views:not([hidden]) { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 8px; }
+.car-options button { grid-column: 1 / -1; margin: 0; }
+.car-views { margin-top: 12px; }
+.car-views:not([hidden]) { grid-template-columns: repeat(auto-fit, minmax(min(100%, 195px), 1fr)); }
+.car-views figure { margin: 0; min-width: 0; overflow: hidden; border-radius: 10px; background: white; }
+.car-views canvas { border-radius: 0; }
+.car-views canvas[hidden] { display: none; }
+.car-views canvas[tabindex] { cursor: crosshair; }
+.car-views canvas:focus-visible { outline-offset: -3px; }
+.car-views figcaption { padding: 8px; color: var(--muted); font-size: .88rem; font-weight: 750; text-align: center; }
+.car-photo-controls, .car-position, .car-credit:not(:empty) { margin: 0; padding: 8px; overflow-wrap: anywhere; }
+.car-photo-controls label, .car-position label { font-size: .8rem; }
+.car-photo-controls input, .car-photo-controls select { font-size: .8rem; }
+.car-position input { margin-top: 2px; }
+.car-position .hint { margin: 0 0 6px; }
+#car-status:empty { display: none; }

@@ -1,5 +1,5 @@
 import { dateControl, syncDateControl } from './calendar.js?v=4'
-import { readSharedPick, showPlatePicker } from './share-card.js?v=9'
+import { readSharedPick, showPlatePicker } from './share-card.js?v=12'
 import { historicalReference, observations } from './observations.js?v=4'
 import { estimate, estimateFromHistory, parseDate, prepareObservations, subtractDays } from './estimate.js?v=4'
 

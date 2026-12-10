@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f6f3ff">
   <title>Targamanzia</title>
-  <link rel="stylesheet" href="style.css?v=9">
-  <script type="module" src="app.js?v=10"></script>
+  <link rel="stylesheet" href="style.css?v=12">
+  <script type="module" src="app.js?v=12"></script>
 </head>
 <body>
   <header class="site-header">
@@ -101,6 +101,61 @@
             <output id="selected-plate" for="plate-picker" class="selected-plate"></output>
             <button type="button" class="secondary-button" id="random-pick">✦ Sfera, scegli tu</button>
           </div>
+          <section class="car-preview" aria-labelledby="car-title">
+            <h3 id="car-title">Provala sulla tua auto</h3>
+            <form id="car-search" class="car-options">
+              <div>
+                <label for="car-brand">Marca</label>
+                <input id="car-brand" type="text" list="car-brands" maxlength="60" required>
+                <datalist id="car-brands">
+                  <option value="Fiat"></option><option value="Toyota"></option><option value="Dacia"></option>
+                </datalist>
+              </div>
+              <div>
+                <label for="car-model">Modello</label>
+                <input id="car-model" type="text" list="car-models" maxlength="80" required>
+                <datalist id="car-models">
+                  <option value="Grande Panda"></option><option value="Yaris Cross"></option><option value="Duster"></option>
+                </datalist>
+              </div>
+              <button type="submit">Cerca l’auto</button>
+            </form>
+            <p class="hint" id="car-status" role="status"></p>
+            <div id="car-views" class="car-views" hidden>
+              <figure data-car-view="front">
+                <figcaption>Davanti</figcaption>
+                <div class="car-photo-controls">
+                  <label for="front-photo">Foto anteriore</label>
+                  <select id="front-photo" class="card-format"></select>
+                  <label for="front-upload">Oppure usa una foto dal dispositivo</label>
+                  <input id="front-upload" type="file" accept="image/*">
+                </div>
+                <canvas width="512" height="470" id="car-front" role="img" hidden></canvas>
+                <div class="car-position" hidden>
+                  <p class="hint" id="front-position-help">Tocca il portatarga o usa le frecce sulla vista per spostare la targa.</p>
+                  <label for="front-size">Larghezza della targa</label>
+                  <input id="front-size" type="range" min="8" max="60" value="24">
+                </div>
+                <p class="car-credit hint"></p>
+              </figure>
+              <figure data-car-view="rear">
+                <figcaption>Dietro</figcaption>
+                <div class="car-photo-controls">
+                  <label for="rear-photo">Foto posteriore</label>
+                  <select id="rear-photo" class="card-format"></select>
+                  <label for="rear-upload">Oppure usa una foto dal dispositivo</label>
+                  <input id="rear-upload" type="file" accept="image/*">
+                </div>
+                <canvas width="512" height="470" id="car-rear" role="img" hidden></canvas>
+                <div class="car-position" hidden>
+                  <p class="hint" id="rear-position-help">Tocca il portatarga o usa le frecce sulla vista per spostare la targa.</p>
+                  <label for="rear-size">Larghezza della targa</label>
+                  <input id="rear-size" type="range" min="8" max="60" value="24">
+                </div>
+                <p class="car-credit hint"></p>
+              </figure>
+            </div>
+          </section>
           <label for="card-format">Formato della card</label>
           <select id="card-format" class="card-format">
             <option value="landscape">Orizzontale</option>
