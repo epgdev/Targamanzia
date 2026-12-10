@@ -1,4 +1,3 @@
-import { previewCarPlate } from './car-preview.js?v=12'
 import { formatPlate, plateIndex } from './estimate.js?v=4'
 
 const cardTitle = 'Me l’ha detto la sfera.'
@@ -148,7 +147,6 @@ function renderSelection() {
   output.value = plate
   slider.setAttribute('aria-valuetext', plate)
   drawCard(plate)
-  previewCarPlate(plate)
   status.textContent = ''
   linkField.hidden = true
 }
