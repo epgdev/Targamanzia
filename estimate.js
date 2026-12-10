@@ -16,7 +16,7 @@ export function subtractDays(time, days) {
   return time - days * day
 }
 
-function plateIndex(plate) {
+export function plateIndex(plate) {
   const match = /^([A-Z])([A-Z])(\d{3})([A-Z])([A-Z])$/.exec(plate)
   if (!match) return null
   const [, first, second, digits, third, fourth] = match
@@ -26,7 +26,7 @@ function plateIndex(plate) {
   return ((((a * radix + b) * radix + c) * radix + d) * 1000) + Number(digits)
 }
 
-function formatPlate(index) {
+export function formatPlate(index) {
   const limit = firstLetters.length * radix ** 3 * 1000
   if (index < 0 || index >= limit) return null
   const digits = String(index % 1000).padStart(3, '0')

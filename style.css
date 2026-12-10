@@ -77,3 +77,35 @@ dt { color: var(--muted); font-size: .86rem; }
   .hero p { margin-top: 11px; }
   .illustration { height: 238px; margin: -31px auto -39px; transform-origin: center; }
 }
+
+.pick { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--line); }
+.pick label { margin: 0; font-size: 1rem; }
+.pick input[type=range] { appearance: auto; display: block; padding: 0; border: 0; background: transparent; accent-color: var(--purple); }
+.selected-plate { display: block; margin-bottom: 12px; color: var(--purple); font-weight: 800; }
+.pick canvas { display: block; width: 100%; height: auto; border-radius: 14px; }
+.card-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.card-actions button { width: auto; flex: 1 1 auto; padding: 8px 14px; margin-top: 0; }
+#card-status:empty { display: none; }
+
+.date-trigger { display: flex; align-items: center; gap: 12px; min-height: 60px; margin: 0 0 17px; padding: 8px 12px; text-align: left; color: var(--ink); background: #f7f1ff; border: 1px solid #d5c5ee; }
+.date-trigger:hover { background: #eee3ff; }
+.date-trigger span { margin: 0; }
+.date-icon { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 10px; color: var(--purple); background: #e8dbff; font-size: 1.65rem; }
+.date-trigger .date-chevron { margin-left: auto; color: var(--purple); font-size: 1.25rem; }
+.date-dialog { width: min(390px, calc(100% - 24px)); max-height: calc(100% - 24px); padding: 18px; border: 1px solid var(--line); border-radius: 20px; color: var(--ink); background: #fff; box-shadow: 0 20px 60px #26124655; }
+.date-dialog::backdrop { background: #2115387a; }
+.calendar-heading, .calendar-navigation { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.calendar-navigation { margin: 10px 0 6px; font-weight: 750; text-transform: capitalize; }
+.date-dialog button { width: auto; min-height: 40px; margin: 0; padding: 0 12px; background: var(--lavender); color: var(--purple); }
+.date-dialog button:hover { background: #e2d4fa; }
+.date-dialog button:disabled { background: transparent; color: #777080; cursor: default; }
+.calendar-heading button, .calendar-navigation button { min-width: 44px; font-size: 1.25rem; }
+.calendar-week, .calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; text-align: center; }
+.calendar-week { margin-bottom: 5px; font-size: .78rem; color: var(--muted); font-weight: 700; }
+.calendar-days button { padding: 0; background: #f7f2ff; }
+.calendar-days button:focus-visible { outline-offset: -2px; }
+.calendar-days button[aria-pressed=true]:enabled, #calendar-confirm { color: white; background: var(--purple); }
+.calendar-direct { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.calendar-direct > div { display: flex; align-items: stretch; gap: 7px; }
+.calendar-direct input[type=date] { flex: 1; margin: 0; }
+.calendar-direct input[type=date]::-webkit-date-and-time-value { text-align: left; }

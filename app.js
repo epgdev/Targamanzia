@@ -1,5 +1,7 @@
-import { historicalReference, observations } from './observations.js?v=2'
-import { estimate, estimateFromHistory, parseDate, prepareObservations, subtractDays } from './estimate.js?v=2'
+import { dateControl, syncDateControl } from './calendar.js?v=4'
+import { showPlatePicker } from './share-card.js?v=4'
+import { historicalReference, observations } from './observations.js?v=4'
+import { estimate, estimateFromHistory, parseDate, prepareObservations, subtractDays } from './estimate.js?v=4'
 
 const form = document.querySelector('#estimate-form')
 const delivery = document.querySelector('#delivery')
@@ -21,6 +23,12 @@ function todayInItaly() {
   }).formatToParts(new Date())
   const fields = Object.fromEntries(parts.map(({ type, value }) => [type, value]))
   return parseDate(`${fields.year}-${fields.month}-${fields.day}`)
+}
+
+function updateDeliveryMinimum(today) {
+  const offset = lead.validity.valid ? lead.valueAsNumber : 0
+  delivery.min = new Date(subtractDays(today, -offset)).toISOString().slice(0, 10)
+  syncDateControl()
 }
 
 function renderSources(samples) {
@@ -47,6 +55,7 @@ function renderSources(samples) {
 }
 
 function showError(field, message) {
+  if (field === delivery) field = dateControl
   error.textContent = message
   error.hidden = false
   field.setAttribute('aria-invalid', 'true')
@@ -56,17 +65,20 @@ function showError(field, message) {
 
 function clearError() {
   error.hidden = true
-  for (const field of [delivery, lead]) {
+  for (const field of [dateControl, lead]) {
     field.removeAttribute('aria-invalid')
     field.removeAttribute('aria-errormessage')
   }
 }
 
 form.noValidate = true
+updateDeliveryMinimum(todayInItaly())
 renderSources(prepareObservations(observations, todayInItaly()))
 
 form.addEventListener('input', () => {
   clearError()
+  updateDeliveryMinimum(todayInItaly())
+  showPlatePicker(null)
   if (registration.textContent === '—') return
   status.textContent = 'In attesa'
   range.textContent = 'Da calcolare'
@@ -88,11 +100,12 @@ form.addEventListener('submit', event => {
     return
   }
   const time = subtractDays(date, lead.valueAsNumber)
-  if (time < parseDate('0001-01-01')) {
-    showError(lead, 'Riduci i giorni di anticipo per ottenere una data valida.')
+  const today = todayInItaly()
+  updateDeliveryMinimum(today)
+  if (time < today) {
+    showError(delivery, `Con questo anticipo, scegli una consegna dal ${formatDate.format(parseDate(delivery.min))} in poi oppure riduci i giorni di anticipo.`)
     return
   }
-  const today = todayInItaly()
   const measured = estimate(prepareObservations(observations, today), time, today)
   const historical = measured.lower ? null : estimateFromHistory(historicalReference, time)
   const result = historical ?? measured
@@ -105,4 +118,5 @@ form.addEventListener('submit', event => {
   registration.textContent = formatDate.format(time)
   confidence.textContent = result.confidence ?? 'Non valutabile'
   explanation.textContent = result.explanation
+  showPlatePicker(result.lower ? result : null)
 })
