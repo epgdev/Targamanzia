@@ -14,30 +14,10 @@ const confidence = document.querySelector('#confidence')
 const explanation = document.querySelector('#explanation')
 const formatDate = new Intl.DateTimeFormat('it-IT', { dateStyle: 'long', timeZone: 'UTC' })
 
-const scenarios = document.querySelector('#delay-scenarios')
-const delayResults = document.querySelector('#delay-results')
-
 function estimateFor(samples, time, today) {
   const measured = estimate(samples, time, today)
   const historical = measured.lower ? null : estimateFromHistory(historicalReference, time)
   return { result: historical ?? measured, historical }
-}
-
-function renderDelays(samples, time, today) {
-  delayResults.replaceChildren()
-  for (const weeks of [1, 2]) {
-    const delayed = subtractDays(time, -weeks * 7)
-    const { result } = estimateFor(samples, delayed, today)
-    const row = document.createElement('div')
-    row.className = 'detail'
-    const label = document.createElement('dt')
-    label.textContent = `+${weeks} ${weeks === 1 ? 'settimana' : 'settimane'} · ${formatDate.format(delayed)}`
-    const value = document.createElement('dd')
-    value.textContent = result.lower ? `${result.lower} – ${result.upper}` : 'Stima non disponibile'
-    row.append(label, value)
-    delayResults.append(row)
-  }
-  scenarios.hidden = false
 }
 
 function todayInItaly() {
@@ -102,7 +82,6 @@ updateDeliveryMinimum(todayInItaly())
 renderSources(prepareObservations(observations, todayInItaly()))
 
 function resetEstimate() {
-  scenarios.hidden = true
   showPlatePicker(null)
   status.textContent = 'In attesa'
   range.textContent = 'Da calcolare'
@@ -170,5 +149,4 @@ form.addEventListener('submit', event => {
   confidence.textContent = result.confidence ?? 'Non valutabile'
   explanation.textContent = result.explanation
   showPlatePicker(result.lower ? result : null)
-  renderDelays(samples, time, today)
 })
