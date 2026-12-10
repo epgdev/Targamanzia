@@ -230,7 +230,7 @@ comparison.addEventListener('submit', event => {
   }
 
   const matched = prediction === registered
-  verdictTitle = matched ? 'La sfera ci ha preso!' : 'La sfera si appella al VAR.'
+  verdictTitle = matched ? 'La sfera ci ha preso!' : 'La sfera ha preso un abbaglio.'
   verdict.textContent = verdictTitle
   drawCard(verdictImage, formatPlate(prediction), verdictTitle, 'La mia puntata · Il verdetto')
   verdictCard.hidden = false
