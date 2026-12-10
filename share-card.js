@@ -1,5 +1,6 @@
 import { formatPlate, plateIndex } from './estimate.js?v=4'
 
+const cardTitle = 'Me l’ha detto la sfera.'
 const picker = document.querySelector('#pick')
 const slider = document.querySelector('#plate-picker')
 const output = document.querySelector('#selected-plate')
@@ -8,48 +9,112 @@ const share = document.querySelector('#share-card-button')
 const download = document.querySelector('#download-card-button')
 const status = document.querySelector('#card-status')
 
+function drawSparkle(ctx, x, y, radius) {
+  ctx.beginPath()
+  ctx.moveTo(x, y - radius)
+  ctx.quadraticCurveTo(x + radius * .15, y - radius * .15, x + radius, y)
+  ctx.quadraticCurveTo(x + radius * .15, y + radius * .15, x, y + radius)
+  ctx.quadraticCurveTo(x - radius * .15, y + radius * .15, x - radius, y)
+  ctx.quadraticCurveTo(x - radius * .15, y - radius * .15, x, y - radius)
+  ctx.fill()
+}
+
 function drawCard(plate) {
   const ctx = canvas.getContext('2d')
   const background = ctx.createLinearGradient(0, 0, canvas.width, canvas.height)
-  background.addColorStop(0, '#241145')
-  background.addColorStop(1, '#592dad')
+  background.addColorStop(0, '#170c31')
+  background.addColorStop(.55, '#28154d')
+  background.addColorStop(1, '#3c1b65')
   ctx.fillStyle = background
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
-  const glow = ctx.createRadialGradient(540, 360, 20, 540, 360, 420)
-  glow.addColorStop(0, '#bfa5ff80')
-  glow.addColorStop(1, '#bfa5ff00')
+  const glow = ctx.createRadialGradient(540, 407, 40, 540, 407, 370)
+  glow.addColorStop(0, '#9d63ef9c')
+  glow.addColorStop(1, '#9d63ef00')
   ctx.fillStyle = glow
   ctx.fillRect(0, 0, canvas.width, canvas.height)
 
+  ctx.beginPath()
+  ctx.roundRect(28, 28, 1024, 664, 34)
+  ctx.lineWidth = 2
+  ctx.strokeStyle = '#e6cfff55'
+  ctx.stroke()
+
+  const crystal = ctx.createRadialGradient(469, 311, 7, 540, 411, 180)
+  crystal.addColorStop(0, '#f3dbff')
+  crystal.addColorStop(.43, '#b477ed')
+  crystal.addColorStop(.82, '#6d36b9')
+  crystal.addColorStop(1, '#381869')
+  ctx.fillStyle = crystal
+  ctx.beginPath()
+  ctx.arc(540, 410, 174, 0, 2 * Math.PI)
+  ctx.fill()
+  ctx.strokeStyle = '#e5c4ffad'
+  ctx.stroke()
+
+  ctx.strokeStyle = '#efd7ff60'
+  ctx.beginPath()
+  ctx.ellipse(540, 410, 232, 107, -.37, 0, 2 * Math.PI)
+  ctx.stroke()
+  ctx.strokeStyle = '#fff1ff96'
+  ctx.lineWidth = 4
+  ctx.beginPath()
+  ctx.arc(540, 410, 151, -2.72, -1.7)
+  ctx.stroke()
+
+  ctx.fillStyle = '#eccbff'
+  for (const [x, y, radius] of [[152, 306, 24], [911, 302, 14], [962, 462, 22], [210, 561, 12], [807, 550, 13]]) {
+    drawSparkle(ctx, x, y, radius)
+  }
+  ctx.fillStyle = '#ffdbad'
+  for (const [x, y, radius] of [[195, 278, 8], [874, 275, 16], [137, 529, 9], [920, 558, 7]]) {
+    drawSparkle(ctx, x, y, radius)
+  }
+
   ctx.textAlign = 'center'
   ctx.textBaseline = 'middle'
-  ctx.fillStyle = '#e8daff'
-  ctx.font = '700 32px system-ui, sans-serif'
-  ctx.fillText('✦  Targamanzia', 540, 104)
-  ctx.fillStyle = '#ffffff'
-  ctx.font = '800 82px system-ui, sans-serif'
-  ctx.fillText('La mia targa sarà…', 540, 234, 960)
+  ctx.fillStyle = '#facfa5'
+  ctx.font = '800 31px system-ui, sans-serif'
+  ctx.fillText('✦  Targamanzia', 540, 91)
+  ctx.fillStyle = '#fff5ff'
+  ctx.font = '800 78px system-ui, sans-serif'
+  ctx.fillText(cardTitle, 540, 177, 940)
 
   ctx.save()
+  ctx.translate(540, 418)
+  ctx.rotate(-.07)
   ctx.beginPath()
-  ctx.roundRect(120, 326, 840, 172, 20)
+  ctx.roundRect(-390, -77, 780, 154, 19)
+  ctx.fillStyle = '#fffaff'
+  ctx.shadowColor = '#110422ad'
+  ctx.shadowBlur = 35
+  ctx.shadowOffsetY = 17
+  ctx.fill()
+  ctx.shadowColor = 'transparent'
   ctx.clip()
-  ctx.fillRect(120, 326, 840, 172)
-  ctx.fillStyle = '#3452b6'
-  ctx.fillRect(120, 326, 82, 172)
-  ctx.fillRect(878, 326, 82, 172)
+  ctx.fillStyle = '#3446a9'
+  ctx.fillRect(-390, -77, 75, 154)
+  ctx.fillRect(315, -77, 75, 154)
+  ctx.fillStyle = '#ffdc9b'
+  drawSparkle(ctx, -352, -26, 13)
   ctx.fillStyle = '#ffffff'
-  ctx.font = '700 36px system-ui, sans-serif'
-  ctx.fillText('I', 161, 433)
+  ctx.font = '700 31px system-ui, sans-serif'
+  ctx.fillText('I', -352, 27)
   ctx.fillStyle = '#20143a'
-  ctx.font = '800 100px ui-monospace, monospace'
-  ctx.fillText(plate, 540, 414, 640)
+  ctx.font = '800 94px ui-monospace, monospace'
+  ctx.fillText(plate, 0, 3, 590)
   ctx.restore()
 
-  ctx.fillStyle = '#efe6ff'
-  ctx.font = '500 29px system-ui, sans-serif'
-  ctx.fillText('La mia puntata · Stima indicativa', 540, 616)
+  ctx.beginPath()
+  ctx.roundRect(284, 602, 512, 51, 26)
+  ctx.fillStyle = '#1b0c35'
+  ctx.fill()
+  ctx.lineWidth = 1.5
+  ctx.strokeStyle = '#e6cfff65'
+  ctx.stroke()
+  ctx.fillStyle = '#f7eaff'
+  ctx.font = '600 27px system-ui, sans-serif'
+  ctx.fillText('La mia puntata · Stima indicativa', 540, 629)
 }
 
 function renderSelection() {
@@ -100,7 +165,7 @@ download.addEventListener('click', () => {
 share.addEventListener('click', async () => {
   const file = getCardFile()
   try {
-    await navigator.share({ files: [file], title: 'La mia targa sarà…' })
+    await navigator.share({ files: [file], title: cardTitle })
   } catch (error) {
     if (error.name !== 'AbortError') status.textContent = 'Condivisione non riuscita. Puoi scaricare il PNG.'
   }
