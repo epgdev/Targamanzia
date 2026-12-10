@@ -70,7 +70,6 @@ form.addEventListener('input', () => {
   if (registration.textContent === '—') return
   status.textContent = 'In attesa'
   range.textContent = 'Da calcolare'
-  document.querySelector('#range-label').textContent = 'Intervallo indicativo'
   registration.textContent = '—'
   confidence.textContent = '—'
   explanation.textContent = 'Calcola di nuovo dopo aver modificato i dati.'
@@ -103,7 +102,6 @@ form.addEventListener('submit', event => {
     status.textContent = result.experimental ? 'Stima sperimentale' : result.lower ? 'Stima indicativa' : 'Dati insufficienti'
   }
   range.textContent = result.lower ? `${result.lower} – ${result.upper}` : 'Non disponibile'
-  document.querySelector('#range-label').textContent = historical ? 'Prefissi indicativi' : 'Intervallo indicativo'
   registration.textContent = formatDate.format(time)
   confidence.textContent = result.confidence ?? 'Non valutabile'
   explanation.textContent = result.explanation

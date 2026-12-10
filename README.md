@@ -10,7 +10,7 @@ Aprire `http://127.0.0.1:3000`. I moduli JavaScript richiedono un server HTTP. I
 
 ## Proiezione storica
 
-Quando le rilevazioni puntuali non sono sufficienti, il sito mostra una fascia di prefissi ad affidabilità bassa. Parte dall’intero prefisso HC riportato da VehiclesDB nell’aprile 2026. Usa 140.000–165.000 posizioni al mese, arrotondando il confronto tra il volume di auto nuove UNRAE e il ritmo storico tra GA e HA riportato da Motor1. L’incertezza iniziale include tutto aprile e tutte le combinazioni di HC. La proiezione termina il 30 aprile 2027. Le fonti sono elencate nella pagina.
+Quando le rilevazioni puntuali non sono sufficienti, il sito mostra un intervallo di targhe ad affidabilità bassa, con le tre cifre agli estremi. Parte dall’intero prefisso HC riportato da VehiclesDB nell’aprile 2026. Usa 140.000–165.000 posizioni al mese, arrotondando il confronto tra il volume di auto nuove UNRAE e il ritmo storico tra GA e HA riportato da Motor1. L’incertezza iniziale include tutto aprile e tutte le combinazioni di HC. La proiezione termina il 30 aprile 2027. Le fonti sono elencate nella pagina.
 
 ## Rilevazioni
 

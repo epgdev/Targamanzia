@@ -109,8 +109,8 @@ export function estimateFromHistory(reference, registration) {
   const last = first + radix ** 2 * 1000 - 1
   const lowerIndex = first + Math.floor(reference.minPerMonth * Math.max(0, months(registration - end)))
   const upperIndex = last + Math.ceil(reference.maxPerMonth * months(registration - start))
-  const lower = formatPlate(lowerIndex)?.slice(0, 2)
-  const upper = formatPlate(upperIndex)?.slice(0, 2)
+  const lower = formatPlate(lowerIndex)
+  const upper = formatPlate(upperIndex)
   if (!lower || !upper) return null
 
   const number = new Intl.NumberFormat('it-IT')
@@ -118,6 +118,6 @@ export function estimateFromHistory(reference, registration) {
     lower,
     upper,
     confidence: 'Bassa',
-    explanation: `Proiezione da ${reference.prefix} nell’aprile 2026, a ${number.format(reference.minPerMonth)}–${number.format(reference.maxPerMonth)} posizioni al mese. I lotti locali possono spostare il prefisso effettivo.`,
+    explanation: `Proiezione da ${reference.prefix} nell’aprile 2026, a ${number.format(reference.minPerMonth)}–${number.format(reference.maxPerMonth)} posizioni al mese. Le cifre indicano gli estremi della sequenza e ripartono da 000 a ogni cambio delle lettere finali. I lotti locali possono spostare la targa effettiva.`,
   }
 }
