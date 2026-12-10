@@ -8,7 +8,16 @@ python3 -m http.server 3000 --bind 127.0.0.1
 
 Aprire `http://127.0.0.1:3000`. I moduli JavaScript richiedono un server HTTP. Il sito non usa servizi esterni durante il calcolo e non conserva i dati inseriti.
 
+## Proiezione storica
+
+Quando le rilevazioni puntuali non sono sufficienti, il sito mostra una fascia di prefissi ad affidabilità bassa. Parte dall’intero prefisso HC riportato da VehiclesDB nell’aprile 2026. Usa 140.000–165.000 posizioni al mese, arrotondando il confronto tra il volume di auto nuove UNRAE e il ritmo storico tra GA e HA riportato da Motor1. L’incertezza iniziale include tutto aprile e tutte le combinazioni di HC. La proiezione termina il 30 aprile 2027. Le fonti sono elencate nella pagina.
+
 ## Rilevazioni
+
+Per un campione sperimentale da InfoTarga, consultare manualmente auto nuove, immatricolate per la prima volta in Italia, di cui sia nota l’assenza di ritargatura. Usare date distinte e blocchi successivi rilevati con lo stesso criterio. Registrare solo `date` (data di prima immatricolazione in formato ISO), `block` (le quattro lettere in ordine, senza le cifre), `sourceName` e `sourceUrl` (la scheda InfoTarga). La scheda è un riferimento allo strumento usato e la rilevazione è manuale. Evitare targhe complete, documenti, account e dati dei proprietari.
+
+Il modello considera tutte le 1.000 combinazioni del blocco per stimare il ritmo e per proiettare gli estremi. I risultati da questi campioni sono marcati come sperimentali, con affidabilità bassa. La data di prima immatricolazione è un riferimento approssimativo per la data di assegnazione e i lotti locali possono sovrapporsi. Usare una sola tipologia di rilevazione per dataset.
+
 
 `observations.js` parte vuoto. Inserire solo rilevazioni pubbliche verificabili, con data, combinazione nel formato compatto, nome della fonte e URL HTTPS. Ogni rilevazione deve rappresentare lo stesso indicatore di avanzamento nazionale per le targhe ordinarie rettangolari. Targhe avvistate casualmente, dati di aree diverse e serie speciali non sono confrontabili. Verificare anche la continuità delle serie proiettate e l’assenza di blocchi riservati nel tratto interessato prima di abilitare i dati.
 

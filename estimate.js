@@ -41,21 +41,24 @@ function formatPlate(index) {
 export function prepareObservations(observations, today) {
   const samples = []
   for (const observation of observations) {
-    const { date, plate, sourceName, sourceUrl } = observation
+    const { date, plate, block, sourceName, sourceUrl } = observation
     const time = parseDate(date)
-    const index = plateIndex(plate)
+    const isBlock = block !== undefined
+    if (isBlock && (plate !== undefined || !/^[A-Z]{4}$/.test(block))) return null
+    const index = plateIndex(isBlock ? `${block.slice(0, 2)}000${block.slice(2)}` : plate)
     if (time === null || time > today || index === null || !sourceName?.trim()) return null
     try {
       if (new URL(sourceUrl).protocol !== 'https:') return null
     } catch {
       return null
     }
-    samples.push({ time, index, sourceName, sourceUrl })
+    samples.push({ time, index, lastIndex: index + (isBlock ? 999 : 0), isBlock, sourceName, sourceUrl })
   }
   samples.sort((a, b) => a.time - b.time)
   const consistent = samples.every((sample, i) => i === 0 ||
-    (sample.time > samples[i - 1].time && sample.index > samples[i - 1].index))
-  return consistent ? samples : null
+    (sample.time > samples[i - 1].time && sample.index > samples[i - 1].lastIndex))
+  const comparable = samples.every(sample => sample.isBlock === samples[0].isBlock)
+  return consistent && comparable ? samples : null
 }
 
 export function estimate(samples, registration, today) {
@@ -73,18 +76,48 @@ export function estimate(samples, registration, today) {
 
   const rates = recent.slice(1).map((current, i) => {
     const previous = recent[i]
-    return (current.index - previous.index) / ((current.time - previous.time) / day)
+    const elapsed = (current.time - previous.time) / day
+    return {
+      min: (current.index - previous.lastIndex) / elapsed,
+      max: (current.lastIndex - previous.index) / elapsed,
+    }
   })
   // Arrotondare verso l’esterno per includere entrambi gli estremi.
   // Almeno una posizione per lato, anche quando i ritmi osservati coincidono.
-  const lower = formatPlate(Math.floor(latest.index + Math.min(...rates) * daysAhead) - 1)
-  const upper = formatPlate(Math.ceil(latest.index + Math.max(...rates) * daysAhead) + 1)
+  const lower = formatPlate(Math.floor(latest.index + Math.min(...rates.map(rate => rate.min)) * daysAhead) - 1)
+  const upper = formatPlate(Math.ceil(latest.lastIndex + Math.max(...rates.map(rate => rate.max)) * daysAhead) + 1)
   if (!lower || !upper) return unavailable('La proiezione supera la serie ordinaria gestita dal modello.')
 
   return {
     lower,
     upper,
-    confidence: daysAhead <= 30 && today - latest.time <= 30 * day ? 'Moderata' : 'Bassa',
-    explanation: `Intervallo ricavato da ${recent.length} rilevazioni, proiettando i ritmi minimo e massimo osservati. L’affidabilità considera la freschezza dei dati e la distanza temporale, senza esprimere una probabilità.`,
+    confidence: !latest.isBlock && daysAhead <= 30 && today - latest.time <= 30 * day ? 'Moderata' : 'Bassa',
+    experimental: latest.isBlock,
+    explanation: latest.isBlock
+      ? `Proiezione sperimentale da ${recent.length} blocchi rilevati per data di prima immatricolazione. L’intervallo include l’incertezza sulle cifre, sui lotti e sulla data di assegnazione della targa.`
+      : `Intervallo ricavato da ${recent.length} rilevazioni, proiettando i ritmi minimo e massimo osservati. L’affidabilità considera la freschezza dei dati e la distanza temporale, senza esprimere una probabilità.`,
+  }
+}
+
+export function estimateFromHistory(reference, registration) {
+  const end = parseDate(reference.through)
+  const start = parseDate(reference.from)
+  const first = plateIndex(`${reference.prefix}000AA`)
+  const months = elapsed => elapsed / (day * (365.25 / 12))
+  if (registration < start || registration > end + 365 * day || first === null) return null
+
+  const last = first + radix ** 2 * 1000 - 1
+  const lowerIndex = first + Math.floor(reference.minPerMonth * Math.max(0, months(registration - end)))
+  const upperIndex = last + Math.ceil(reference.maxPerMonth * months(registration - start))
+  const lower = formatPlate(lowerIndex)?.slice(0, 2)
+  const upper = formatPlate(upperIndex)?.slice(0, 2)
+  if (!lower || !upper) return null
+
+  const number = new Intl.NumberFormat('it-IT')
+  return {
+    lower,
+    upper,
+    confidence: 'Bassa',
+    explanation: `Proiezione da ${reference.prefix} nell’aprile 2026, a ${number.format(reference.minPerMonth)}–${number.format(reference.maxPerMonth)} posizioni al mese. I lotti locali possono spostare il prefisso effettivo.`,
   }
 }

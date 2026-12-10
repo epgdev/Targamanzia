@@ -1,5 +1,5 @@
-import { observations } from './observations.js'
-import { estimate, parseDate, prepareObservations, subtractDays } from './estimate.js'
+import { historicalReference, observations } from './observations.js'
+import { estimate, estimateFromHistory, parseDate, prepareObservations, subtractDays } from './estimate.js'
 
 const form = document.querySelector('#estimate-form')
 const delivery = document.querySelector('#delivery')
@@ -24,16 +24,23 @@ function todayInItaly() {
 }
 
 function renderSources(samples) {
-  if (!samples?.length) return
-  document.querySelector('#data-update').textContent = `Ultima rilevazione verificata: ${formatDate.format(samples.at(-1).time)}.`
-  document.querySelector('#no-sources').hidden = true
+  const latest = samples?.at(-1)
+  if (latest) {
+    const dateLabel = latest.isBlock ? 'Prima immatricolazione più recente nel campione' : 'Ultima rilevazione verificata'
+    document.querySelector('#data-update').textContent = `${dateLabel}: ${formatDate.format(latest.time)}.`
+    document.querySelector('#no-sources').hidden = true
+  }
   const list = document.querySelector('#sources')
-  for (const sample of samples) {
+  const sources = [...historicalReference.sources, ...(samples ?? []).map(sample => ({
+    name: `${sample.sourceName} · ${formatDate.format(sample.time)}`,
+    url: sample.sourceUrl,
+  }))]
+  for (const source of sources) {
     const row = document.createElement('li')
     const link = document.createElement('a')
-    link.href = sample.sourceUrl
-    link.textContent = sample.sourceName
-    row.append(link, ` · ${formatDate.format(sample.time)}`)
+    link.href = source.url
+    link.textContent = source.name
+    row.append(link)
     list.append(row)
   }
   list.hidden = false
@@ -63,6 +70,7 @@ form.addEventListener('input', () => {
   if (registration.textContent === '—') return
   status.textContent = 'In attesa'
   range.textContent = 'Da calcolare'
+  document.querySelector('#range-label').textContent = 'Intervallo indicativo'
   registration.textContent = '—'
   confidence.textContent = '—'
   explanation.textContent = 'Calcola di nuovo dopo aver modificato i dati.'
@@ -86,9 +94,16 @@ form.addEventListener('submit', event => {
     return
   }
   const today = todayInItaly()
-  const result = estimate(prepareObservations(observations, today), time, today)
-  status.textContent = result.lower ? 'Stima indicativa' : 'Dati insufficienti'
+  const measured = estimate(prepareObservations(observations, today), time, today)
+  const historical = measured.lower ? null : estimateFromHistory(historicalReference, time)
+  const result = historical ?? measured
+  if (historical) {
+    status.textContent = 'Proiezione storica'
+  } else {
+    status.textContent = result.experimental ? 'Stima sperimentale' : result.lower ? 'Stima indicativa' : 'Dati insufficienti'
+  }
   range.textContent = result.lower ? `${result.lower} – ${result.upper}` : 'Non disponibile'
+  document.querySelector('#range-label').textContent = historical ? 'Prefissi indicativi' : 'Intervallo indicativo'
   registration.textContent = formatDate.format(time)
   confidence.textContent = result.confidence ?? 'Non valutabile'
   explanation.textContent = result.explanation
